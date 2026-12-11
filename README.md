@@ -51,7 +51,7 @@ menu **F10**, testando uma opção por vez:
 
 ## Doação
 
-PayPal: [PAYPAL_LINK_AQUI]
+
 
 <p align="center">
   <img src="assets/paypal-qr.png" alt="QR do PayPal" width="240">
