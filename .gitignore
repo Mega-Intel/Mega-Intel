@@ -1,0 +1,8 @@
+# build/cache/jogos não entram no repositório
+data/
+logs/
+cache/
+*.zip
+*.rar
+*.7z
+*.dmp
