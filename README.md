@@ -27,8 +27,9 @@ Rebrand e build de teste baseados no [LarpCity](https://github.com/larpcity/larp
 3. Rode `configure.cmd` e escolha a pasta com o `.exe` do jogo.
 4. Inicie `series-s.cmd` (Series S) ou `series-x.cmd` (Series X).
 
-O cache de pipelines pode ser movido para outro SSD em `user.ps1`:
-`$env:LARP_CACHE_DIR = 'E:\LarpCache'`.
+O cache de pipelines pode ser movido para outro SSD pelo `options.ini`:
+`cache_dir = E:\LarpCache` (ou `default` para manter na pasta do pacote).
+Em `user.ps1` também funciona: `$env:LARP_CACHE_DIR = 'E:\LarpCache'`.
 
 ## Configuração padrão
 
