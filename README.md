@@ -37,6 +37,16 @@ O cache de pipelines compilados pode passar de 10 GB. Ele pode ficar em outra pa
 
 Ou rode `tools\set-cache.ps1`: ele lista as unidades, pergunta a pasta, cria se faltar e grava no `launcher.ini` (`-Move` também leva o cache antigo para o novo lugar). Exemplo de `launcher.ini` pronto em `config\launcher.ini.example`.
 
+## Launcher simples
+
+`launcher\MEGA-LAUNCHER.cmd` abre uma janela enxuta (WPF) sobre `assets/launcher-bg.png`:
+
+- **JOGAR** - inicia o jogo (Series S);
+- **Escolher pasta do jogo** - grava em `game-dir.txt`;
+- lembrete na tela: **F10** configura e **F9** mostra o desempenho, dentro do jogo.
+
+Para usar no pacote, copie `launcher\MEGA-LAUNCHER.cmd`, `launcher\MEGA-INTEL-Launcher.ps1` e `assets\launcher-bg.png` para a raiz do pacote (ao lado de `options.ini`).
+
 ## Configuração padrão
 
 Este é o arquivo principal, já com a configuração padrão testada na Intel Arc. Se quiser
