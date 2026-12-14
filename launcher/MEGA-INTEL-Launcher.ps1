@@ -80,25 +80,46 @@ $xaml = @'
           </Button>
 
           <StackPanel Grid.Column="1" Margin="18,4,0,0" VerticalAlignment="Center">
-            <Button x:Name="FolderButton" Height="34" Width="240" HorizontalAlignment="Left" Cursor="Hand"
-                    Background="#22FFFFFF" Foreground="#FFF6F1E7" BorderBrush="#55F6F1E7" FontSize="14">
-              <Button.Template>
-                <ControlTemplate TargetType="Button">
-                  <Border x:Name="b" CornerRadius="8" Background="{TemplateBinding Background}"
-                          BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                  </Border>
-                  <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True">
-                      <Setter TargetName="b" Property="Background" Value="#33FFFFFF" />
-                    </Trigger>
-                  </ControlTemplate.Triggers>
-                </ControlTemplate>
-              </Button.Template>
-              Escolher pasta do jogo
-            </Button>
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="FolderButton" Height="34" Width="220" HorizontalAlignment="Left" Cursor="Hand"
+                      Background="#22FFFFFF" Foreground="#FFF6F1E7" BorderBrush="#55F6F1E7" FontSize="14">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" CornerRadius="8" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="b" Property="Background" Value="#33FFFFFF" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+                Escolher pasta do jogo
+              </Button>
+              <Button x:Name="MemoryButton" Height="34" Width="240" Margin="10,0,0,0" Cursor="Hand"
+                      Background="#22FFFFFF" Foreground="#FFF6F1E7" BorderBrush="#55F6F1E7" FontSize="14">
+                <Button.Template>
+                  <ControlTemplate TargetType="Button">
+                    <Border x:Name="b" CornerRadius="8" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="b" Property="Background" Value="#33FFFFFF" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </Button.Template>
+                Fechar apps em segundo plano
+              </Button>
+            </StackPanel>
             <TextBlock x:Name="GamePathText" Text="(nenhuma pasta escolhida)" FontSize="12"
-                       Foreground="#AFF6F1E7" Margin="2,6,0,0" TextWrapping="Wrap" MaxWidth="420" HorizontalAlignment="Left" />
+                       Foreground="#AFF6F1E7" Margin="2,6,0,0" TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left" />
+            <TextBlock x:Name="MemoryText" Text="" FontSize="12"
+                       Foreground="#AFF6F1E7" Margin="2,4,0,0" TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left" />
           </StackPanel>
         </Grid>
 
@@ -169,6 +190,35 @@ function Select-GameFolder {
 $folderBtn.Add_Click({
     [void](Select-GameFolder)
     [void](Show-GamePath)
+})
+
+$memBtn = $window.FindName('MemoryButton')
+$memText = $window.FindName('MemoryText')
+
+# Apps opcionais que pesam na RAM. Nada de servicos ou processos do sistema:
+# so estes nomes conhecidos, se estiverem abertos.
+$heavyApps = @('chrome', 'msedge', 'firefox', 'opera', 'brave', 'discord', 'spotify', 'telegram',
+    'whatsapp', 'slack', 'teams', 'ms-teams', 'zoom', 'obs64', 'epicgameslauncher', 'battle.net')
+
+$memBtn.Add_Click({
+    $before = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory
+    $stopped = New-Object System.Collections.Generic.List[string]
+    foreach ($n in $heavyApps) {
+        Get-Process -Name $n -ErrorAction SilentlyContinue | ForEach-Object {
+            try {
+                Stop-Process -Id $_.Id -Force -ErrorAction Stop
+                $stopped.Add($_.ProcessName)
+            } catch { }
+        }
+    }
+    Start-Sleep -Milliseconds 800
+    $after = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory
+    $freed = [math]::Round(($after - $before) / 1MB)
+    $memText.Text = if ($stopped.Count) {
+        'Fechei: ' + (($stopped | Sort-Object -Unique) -join ', ') + "  ($freed MB livres a mais)"
+    } else {
+        "Nada pesado estava aberto ($freed MB)"
+    }
 })
 
 $play.Add_Click({

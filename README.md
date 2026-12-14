@@ -37,6 +37,21 @@ O cache de pipelines compilados pode passar de 10 GB. Ele pode ficar em outra pa
 
 Ou rode `tools\set-cache.ps1`: ele lista as unidades, pergunta a pasta, cria se faltar e grava no `launcher.ini` (`-Move` também leva o cache antigo para o novo lugar). Exemplo de `launcher.ini` pronto em `config\launcher.ini.example`.
 
+## Memória: 16 GB ou 32 GB
+
+O perfil de memória muda o que o jogo pré-carrega:
+
+| Opção | 16 GB | 32 GB |
+|---|---|---|
+| `pipeline_hold` | `drawn` (compila o que desenha) | `all` (pré-compila tudo) |
+| `compile_threads` | `default` | `max` |
+| `stream_budget` | `2500` | `default` |
+| `pipeline_wait` | `8` | `8` |
+
+Com 32 GB o start demora mais compilando, mas há menos engasgos durante o jogo;
+com 16 GB usa menos memória. Rode `tools\set-ram.ps1 -Gb 16` (ou `-Gb 32`) para
+aplicar no `options.ini`, ou sem argumento para detectar a RAM da máquina.
+
 ## Launcher simples
 
 `launcher\JOGAR.cmd` abre uma janela enxuta (WPF) sobre `assets/launcher-bg.png`:
