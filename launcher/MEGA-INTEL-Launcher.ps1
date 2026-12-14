@@ -1,5 +1,5 @@
 # MEGA INTEL - launcher simples
-# Abre com duplo clique em MEGA-LAUNCHER.cmd (ou: powershell -ExecutionPolicy Bypass -File MEGA-INTEL-Launcher.ps1)
+# Abre com duplo clique em JOGAR.cmd (ou: powershell -ExecutionPolicy Bypass -File MEGA-INTEL-Launcher.ps1)
 # Um botao de play, a pasta do jogo, e o lembrete: F10 configura, F9 mostra o desempenho (dentro do jogo).
 
 param([switch]$SelfTest)

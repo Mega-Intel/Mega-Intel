@@ -58,10 +58,13 @@ menu **F10**, testando uma opção por vez:
 - mudar opções de shader invalida o cache e força recompilação (pode demorar);
 - mudar demais no F10 durante a sessão pode derrubar o device - configure, abra e jogue.
 
-As configurações do autor, testadas na B580, ficam em `config\`:
-`settings.ini` (as opções do F10), `options.ini` (as do launcher) e
-`launcher.ini.example`. Para usar, copie por cima dos arquivos correspondentes
-do pacote (`data\<TituloID>\settings.ini`, `options.ini` e `launcher.ini`).
+A configuração principal, testada na B580, está em `config\` (veja
+`config\README.md`): `settings.ini` (as opções do F10), `options.ini` e
+`launcher.ini.example`. Copie por cima dos arquivos correspondentes do pacote
+(`data\<TituloID>\settings.ini`, `options.ini` e `launcher.ini`).
+
+Para testar variações, **não edite os arquivos**: use o menu **F10** dentro do
+jogo (aplica na hora e o jogo grava o resultado) e o **F9** para ver o desempenho.
 
 ## Desempenho medido (Arc B580 12 GB + Ryzen 7 5700G, 16 GB)
 
