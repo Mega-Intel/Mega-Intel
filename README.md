@@ -49,8 +49,10 @@ O perfil de memória muda o que o jogo pré-carrega:
 | `pipeline_wait` | `8` | `8` |
 
 Com 32 GB o start demora mais compilando, mas há menos engasgos durante o jogo;
-com 16 GB usa menos memória. Rode `tools\set-ram.ps1 -Gb 16` (ou `-Gb 32`) para
-aplicar no `options.ini`, ou sem argumento para detectar a RAM da máquina.
+com 16 GB usa menos memória. Os dois perfis prontos ficam em
+`config\options-16gb.ini` e `config\options-32gb.ini` (veja `config\README.md`).
+Rode também `tools\set-ram.ps1 -Gb 16` (ou `-Gb 32`) para aplicar no
+`options.ini`, ou sem argumento para detectar a RAM da máquina.
 
 ## Launcher simples
 
