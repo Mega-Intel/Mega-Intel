@@ -1,0 +1,17 @@
+; launcher.ini do MEGA INTEL: a primeira linha e o console (series-s ou series-x),
+; depois as opcoes do launcher, uma por linha.
+;
+; Para usar o cache de pipelines em outra particao/SSD, aponte a pasta aqui
+; (a pasta precisa existir). Tambem da para rodar tools\set-cache.ps1, que faz
+; isso sozinho, lista as unidades e pode mover o cache antigo.
+;
+; cache_dir = E:\LarpCache
+;
+; Outras opcoes aceitas aqui (ver launch2.ps1 para os valores):
+; perf_overlay = off
+; defer_lists  = on
+; list_priority = above
+; unpack_threads = default
+; hdr = off
+; advanced = none
+series-s

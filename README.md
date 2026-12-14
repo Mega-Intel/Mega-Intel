@@ -27,9 +27,15 @@ Rebrand e build de teste baseados no [LarpCity](https://github.com/larpcity/larp
 3. Rode `configure.cmd` e escolha a pasta com o `.exe` do jogo.
 4. Inicie `series-s.cmd` (Series S) ou `series-x.cmd` (Series X).
 
-O cache de pipelines pode ser movido para outro SSD pelo `options.ini`:
-`cache_dir = E:\LarpCache` (ou `default` para manter na pasta do pacote).
-Em `user.ps1` também funciona: `$env:LARP_CACHE_DIR = 'E:\LarpCache'`.
+### Cache de shaders em outro SSD
+
+O cache de pipelines compilados pode passar de 10 GB. Ele pode ficar em outra partição/SSD:
+
+- `launcher.ini` (versões atuais): `cache_dir = E:\LarpCache` — a pasta precisa existir antes de abrir o jogo;
+- `user.ps1`: `$env:LARP_CACHE_DIR = 'E:\LarpCache'`;
+- `options.ini` (versões antigas, que liam a opção dali): `cache_dir = E:\LarpCache`.
+
+Ou rode `tools\set-cache.ps1`: ele lista as unidades, pergunta a pasta, cria se faltar e grava no `launcher.ini` (`-Move` também leva o cache antigo para o novo lugar). Exemplo de `launcher.ini` pronto em `config\launcher.ini.example`.
 
 ## Configuração padrão
 
@@ -41,6 +47,11 @@ menu **F10**, testando uma opção por vez:
 - opções de DLSS não funcionam na Arc - use FSR como upscaler e MVFG/FSR como gerador de quadros;
 - mudar opções de shader invalida o cache e força recompilação (pode demorar);
 - mudar demais no F10 durante a sessão pode derrubar o device - configure, abra e jogue.
+
+As configurações do autor, testadas na B580, ficam em `config\`:
+`settings.ini` (as opções do F10), `options.ini` (as do launcher) e
+`launcher.ini.example`. Para usar, copie por cima dos arquivos correspondentes
+do pacote (`data\<TituloID>\settings.ini`, `options.ini` e `launcher.ini`).
 
 ## Desempenho medido (Arc B580 12 GB + Ryzen 7 5700G, 16 GB)
 
