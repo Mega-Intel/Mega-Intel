@@ -45,7 +45,7 @@ O perfil de memória muda o que o jogo pré-carrega:
 |---|---|---|
 | `pipeline_hold` | `drawn` (compila o que desenha) | `all` (pré-compila tudo) |
 | `compile_threads` | `default` | `max` |
-| `stream_budget` | `2500` | `default` |
+| `stream_budget` | `2000` | `default` |
 | `pipeline_wait` | `8` | `8` |
 
 Com 32 GB o start demora mais compilando, mas há menos engasgos durante o jogo;
