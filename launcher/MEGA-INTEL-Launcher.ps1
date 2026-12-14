@@ -1,6 +1,6 @@
 # MEGA INTEL - launcher simples
 # Abre com duplo clique em JOGAR.cmd (ou: powershell -ExecutionPolicy Bypass -File MEGA-INTEL-Launcher.ps1)
-# Um botao de play, a pasta do jogo, e o lembrete: F10 configura, F9 mostra o desempenho (dentro do jogo).
+# Um botao de play, a pasta do jogo, a resolucao/modo de tela, e o lembrete: F10 configura, F9 mostra o desempenho.
 
 param([switch]$SelfTest)
 
@@ -29,7 +29,7 @@ $bg = @(
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="MEGA INTEL" Width="920" Height="540"
+        Title="MEGA INTEL" Width="920" Height="560"
         WindowStartupLocation="CenterScreen" ResizeMode="CanMinimize"
         FontFamily="Segoe UI">
   <Grid>
@@ -79,7 +79,7 @@ $xaml = @'
             &#x25B6;  JOGAR
           </Button>
 
-          <StackPanel Grid.Column="1" Margin="18,4,0,0" VerticalAlignment="Center">
+          <StackPanel Grid.Column="1" Margin="18,0,0,0" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
               <Button x:Name="FolderButton" Height="34" Width="220" HorizontalAlignment="Left" Cursor="Hand"
                       Background="#22FFFFFF" Foreground="#FFF6F1E7" BorderBrush="#55F6F1E7" FontSize="14">
@@ -116,8 +116,16 @@ $xaml = @'
                 Fechar apps em segundo plano
               </Button>
             </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Margin="2,10,0,0">
+              <TextBlock Text="Resolu&#xE7;&#xE3;o" FontSize="13" Foreground="#CFF6F1E7" VerticalAlignment="Center" />
+              <ComboBox x:Name="ResolutionBox" Width="150" Height="26" Margin="8,0,0,0" FontSize="12" />
+              <CheckBox x:Name="FullscreenBox" Content="Tela cheia sem bordas" IsChecked="True" FontSize="13"
+                        Foreground="#CFF6F1E7" Margin="16,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+
             <TextBlock x:Name="GamePathText" Text="(nenhuma pasta escolhida)" FontSize="12"
-                       Foreground="#AFF6F1E7" Margin="2,6,0,0" TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left" />
+                       Foreground="#AFF6F1E7" Margin="2,8,0,0" TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left" />
             <TextBlock x:Name="MemoryText" Text="" FontSize="12"
                        Foreground="#AFF6F1E7" Margin="2,4,0,0" TextWrapping="Wrap" MaxWidth="470" HorizontalAlignment="Left" />
           </StackPanel>
@@ -154,6 +162,18 @@ if ($bg) {
 $play = $window.FindName('PlayButton')
 $folderBtn = $window.FindName('FolderButton')
 $pathText = $window.FindName('GamePathText')
+$memBtn = $window.FindName('MemoryButton')
+$memText = $window.FindName('MemoryText')
+$resBox = $window.FindName('ResolutionBox')
+$fsBox = $window.FindName('FullscreenBox')
+
+# Resolucoes: a do monitor em primeiro lugar (detectada), depois as que o jogo aceita.
+$screen = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$native = '{0}x{1}' -f $screen.Width, $screen.Height
+$resolutions = @($native, '3840x2160', '5120x1440', '3440x1440', '2560x1440', '1920x1080', '1664x936', '1280x720') |
+    Select-Object -Unique
+foreach ($r in $resolutions) { [void]$resBox.Items.Add($r) }
+$resBox.SelectedItem = $native
 
 function Show-GamePath {
     if (Test-Path -LiteralPath $gameFile) {
@@ -187,20 +207,41 @@ function Select-GameFolder {
     return $null
 }
 
+# Grava pares LARP_* no campo `advanced` do launcher.ini (o launch2.ps1 limpa o
+# ambiente e aplica esses depois, entao e o jeito certo de passar por aqui).
+function Set-LaunchPairs {
+    param([System.Collections.Specialized.OrderedDictionary]$Pairs)
+    $own = Join-Path $root 'launcher.ini'
+    $lines = if (Test-Path -LiteralPath $own) { @(Get-Content -LiteralPath $own) } else { @('series-s') }
+    if (-not $lines -or $lines.Count -eq 0) { $lines = @('series-s') }
+    $adv = -1
+    $map = [ordered]@{}
+    for ($i = 1; $i -lt $lines.Count; $i++) {
+        if ($lines[$i] -match '^\s*advanced\s*=\s*(.*)$') {
+            $adv = $i
+            foreach ($pair in ($Matches[1] -split ';')) {
+                $t = $pair.Trim()
+                if (-not $t) { continue }
+                $kv = $t -split '=', 2
+                if ($kv.Count -eq 2) { $map[$kv[0].Trim().ToUpperInvariant()] = $kv[1].Trim() }
+            }
+        }
+    }
+    foreach ($k in $Pairs.Keys) { $map[$k] = $Pairs[$k] }
+    $joined = (@($map.Keys) | ForEach-Object { "$_=$($map[$_])" }) -join ';'
+    if ($adv -ge 0) { $lines[$adv] = "advanced = $joined" } else { $lines += "advanced = $joined" }
+    Set-Content -LiteralPath $own -Value $lines
+}
+
 $folderBtn.Add_Click({
     [void](Select-GameFolder)
     [void](Show-GamePath)
 })
 
-$memBtn = $window.FindName('MemoryButton')
-$memText = $window.FindName('MemoryText')
-
-# Apps opcionais que pesam na RAM. Nada de servicos ou processos do sistema:
-# so estes nomes conhecidos, se estiverem abertos.
-$heavyApps = @('chrome', 'msedge', 'firefox', 'opera', 'brave', 'discord', 'spotify', 'telegram',
-    'whatsapp', 'slack', 'teams', 'ms-teams', 'zoom', 'obs64', 'epicgameslauncher', 'battle.net')
-
 $memBtn.Add_Click({
+    # Apps opcionais que pesam na RAM. Nada de servicos ou processos do sistema.
+    $heavyApps = @('chrome', 'msedge', 'firefox', 'opera', 'brave', 'discord', 'spotify', 'telegram',
+        'whatsapp', 'slack', 'teams', 'ms-teams', 'zoom', 'obs64', 'epicgameslauncher', 'battle.net')
     $before = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory
     $stopped = New-Object System.Collections.Generic.List[string]
     foreach ($n in $heavyApps) {
@@ -231,8 +272,17 @@ $play.Add_Click({
         [Windows.MessageBox]::Show("Nao achei bin\launch2.ps1 em $root", 'MEGA INTEL') | Out-Null
         return
     }
-    $arg = if ((Split-Path $launch -Leaf) -eq 'launch2.ps1') { '-SeriesS' } else { '-SeriesS' }
-    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$launch`"", $arg) -WorkingDirectory $root
+    $pairs = [ordered]@{
+        RESOLUTION   = [string]$resBox.SelectedItem
+        DISPLAY_MODE = if ($fsBox.IsChecked) { 'borderless' } else { 'window' }
+    }
+    try {
+        Set-LaunchPairs -Pairs $pairs
+    } catch {
+        [Windows.MessageBox]::Show("Nao consegui gravar launcher.ini: $($_.Exception.Message)", 'MEGA INTEL') | Out-Null
+        return
+    }
+    Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$launch`"", '-SeriesS') -WorkingDirectory $root
     $window.Close()
 })
 
@@ -242,6 +292,7 @@ if ($SelfTest) {
     Write-Host 'raiz do pacote:' $root
     Write-Host 'imagem:' $bg
     Write-Host 'jogo:' (Show-GamePath)
+    Write-Host ('resolucoes: ' + ($resolutions -join ', ') + ' (nativa ' + $native + ')')
     $window.Close()
     return
 }
