@@ -7,11 +7,17 @@
 ;
 ; cache_dir = E:\LarpCache
 ;
+; `advanced` passa variaveis LARP_* direto para o jogo, separadas por ';'.
+; Estas sao as da configuracao principal (config\README.md):
+; - EXPOSURE_WAIT=0 e MEMORY_ORPHANS=1: reduzem as manchas de textura
+; - KEPT_MIPS_MB=512: alivia a VRAM
+; - TITLE_WATCHDOG=0: um congelamento longo nao vira crash (o jogo espera)
+;
 ; Outras opcoes aceitas aqui (ver launch2.ps1 para os valores):
 ; perf_overlay = off
 ; defer_lists  = on
 ; list_priority = above
 ; unpack_threads = default
 ; hdr = off
-; advanced = none
 series-s
+advanced = EXPOSURE_WAIT=0;MEMORY_ORPHANS=1;KEPT_MIPS_MB=512;TITLE_WATCHDOG=0
