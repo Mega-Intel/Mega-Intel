@@ -83,7 +83,7 @@ A configuração principal, testada na B580, está em `config\` (veja
 Para testar variações, **não edite os arquivos**: use o menu **F10** dentro do
 jogo (aplica na hora e o jogo grava o resultado) e o **F9** para ver o desempenho.
 
-## Desempenho medido (Arc B580 12 GB + Ryzen 7 5700G, 16 GB)
+## Desempenho medido (Arc B580 12 GB + Ryzen 7 5700G, 32GBs ddr4)
 
 - Series S + FSR + FG 2x: **30–40 fps apresentados**
 - Cenas abertas: ~20 fps de base → ~40 com FG 2x - o ponto onde o lag fica baixo
